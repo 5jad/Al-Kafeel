@@ -1,6 +1,6 @@
 'use client';
 import { useMemo, useRef, useState } from 'react';
-import { BRANCHES, PROGRAMS, SITE, type Branch } from '@/data/site';
+import { BRANCHES, PROGRAMS, ROUTES, SITE, type Branch } from '@/data/site';
 
 // القرص: 50 على اليمين و100 على اليسار، مركز (640,640) ونصف قطر 400
 const CX = 640, CY = 640, RR = 400;
@@ -19,6 +19,7 @@ export default function Admission() {
     return cut === undefined ? [] : [{ ...p, cut }];
   }).sort((a, b) => a.cut - b.cut), [branch, shift]);
   const open = list.filter((p) => avg >= p.cut).length;
+  const cuts = [...new Set(list.map((p) => p.cut))], groups = [...cuts.filter((c) => avg >= c).reverse(), ...cuts.filter((c) => avg < c)].map((c) => ({ c, items: list.filter((p) => p.cut === c) }));
   const rays = [...new Set(list.map((p) => p.cut))].map((c) => ({ c, n: list.filter((p) => p.cut === c).length }));
 
   const set = (v: number) => { const c = Math.max(50, Math.min(100, v)); setAvg(c); setText(fmt(c)); };
@@ -29,7 +30,7 @@ export default function Admission() {
   const [sx, sy] = at(avg, RR);
 
   return (
-    <section id="admission" className="relative z-10 overflow-clip pt-24 pb-20 max-[899px]:pt-16 min-[900px]:pb-28">
+    <section id="admission" data-light="dawn" className="relative z-10 overflow-clip pt-24 pb-20 max-[899px]:pt-16 min-[900px]:pb-28">
       <div className="wrap">
         <h2 className="h2 text-center">معدلك يفتح أي باب؟</h2>
         <div className="relative mx-auto mt-4 max-w-[1040px]">
@@ -65,9 +66,12 @@ export default function Admission() {
         <p aria-live="polite" className="mt-9 text-center text-[clamp(20px,2.2vw,28px)] font-semibold leading-[1.6]">
           {open ? <>البرامج المتاحة لك: {open} من {list.length}</> : shift === 'am' ? 'لا يوجد برنامج صباحي بهذا المعدل. جرّب الدراسة المسائية.' : 'لا يوجد برنامج مسائي بهذا المعدل. اسأل شعبة التسجيل عن القنوات الأخرى.'}
         </p>
-        <ul className="mt-5 grid grid-cols-2 gap-3 min-[900px]:grid-cols-4 max-[899px]:gap-2">
-          {list.map((p) => { const ok = avg >= p.cut; const body = <><span className="font-semibold leading-7 max-[899px]:text-[15px]">{p.name}{p.check && ' *'}</span><span className={`text-[14px] leading-6 ${ok ? 'text-[#CFE6F5]' : 'text-slate'}`}>{ok ? <>الحد الأدنى {p.cut}</> : <>ينقصك {fmt(p.cut - avg)}</>}</span></>; const cls = `tile flex h-full min-h-[96px] flex-col justify-between rounded-[18px] border px-5 py-4 max-[899px]:px-4 max-[899px]:py-3 ${ok ? 'border-deep bg-deep text-white' : 'border-line bg-transparent text-slate'}`;
-            return <li key={p.id}>{p.href ? <a href={p.href} className={`${cls} underline-offset-4 hover:underline`}>{body}</a> : <div className={cls}>{body}</div>}</li>; })}
+        <ul className="mt-6">
+          {groups.map(({ c, items }) => { const ok = avg >= c; return (
+            <li key={c} className={`grid grid-cols-[84px_1fr] items-start gap-x-5 border-t border-line py-5 min-[900px]:grid-cols-[170px_1fr] min-[900px]:py-7 ${ok ? '' : 'text-slate'}`}>
+              <div><span className={`block text-[clamp(30px,3.8vw,54px)] font-bold leading-[1.15] ${ok ? 'text-deep' : ''}`}>{c}</span><span className="block text-[14px] leading-6 text-slate">{ok ? 'متاح لك' : `ينقصك ${fmt(c - avg)}`}</span></div>
+              <ul className="flex flex-wrap gap-x-7 gap-y-1">{items.map((p) => <li key={p.id}><a href={ROUTES.program(p.id)} className={`inline-flex min-h-11 items-center text-[clamp(17px,1.6vw,22px)] underline-offset-8 hover:underline ${ok ? 'font-semibold' : ''}`}>{p.name}{p.check && ' *'}</a></li>)}</ul>
+            </li>); })}
         </ul>
         <div className="mt-6 flex items-start justify-between gap-8 max-[899px]:block">
           <p className="max-w-[78ch] text-[14px] leading-7 text-slate">الحدود كما نشرها موقع الجامعة في 30/12/2026، والقبول النهائي حسب التنافس وتعليمات الوزارة. حد كلية القانون غير منشور. * لم يحدد الموقع الفرع المطلوب لهذا البرنامج، فاسأل شعبة التسجيل.</p>

@@ -10,6 +10,8 @@
 - `lib/shapes.ts` المجسمات (الشعار، القلب، السن، الكبسولة، DNA، المعالج، الذرة، الميزان)
 - `lib/light.ts` محرك النور (three.js)
 - `components/Nav.tsx` البار (كبسولة على الكمبيوتر، ودوك سفلي على الموبايل) والبحث
+- `lib/glass.ts` زجاج البار: انكسار حقيقي على Chromium، ونسخة CSS على Safari وFirefox
+- `components/Apply.tsx` خطوات التقديم وقائمة المستمسكات، و`components/About.tsx` تاريخ الجامعة والبحث العلمي
 - `components/College.tsx` صفحات الكليات، و`components/Dentistry.tsx` صفحة طب الأسنان
 - `components/Sky.tsx` المشهد الأول: غروب، كليات، شروق
 - `data/site.ts` البيانات، مقروءة من alkafeel.edu.iq بتاريخ 2026-12-30 وتحتاج تأكيد الجامعة

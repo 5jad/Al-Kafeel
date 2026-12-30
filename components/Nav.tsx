@@ -1,8 +1,9 @@
 'use client';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { CLINICS, COLLEGES, PROGRAMS, ROUTES, SITE, STUDENT_LINKS } from '@/data/site';
+import { refract } from '@/lib/glass';
+import { CLINICS, COLLEGES, MAP, PROGRAMS, ROUTES, SITE, STUDENT_LINKS } from '@/data/site';
 
-const NAV = [['colleges', 'الكليات'], ['admission', 'القبول'], ['campus', 'الحرم'], ['clinics', 'العيادات'], ['today', 'الطلبة'], ['news', 'الأخبار']] as const;
+const NAV = [['colleges', 'الكليات'], ['admission', 'القبول'], ['campus', 'الحرم'], ['clinics', 'العيادات'], ['today', 'الطلبة'], ['about', 'الجامعة'], ['news', 'الأخبار']] as const;
 
 // بحث عربي متسامح: يوحد الهمزات والتاء المربوطة ويشيل التشكيل
 const plain = (s: string) => s.toLowerCase().replace(/[\u064B-\u0652\u0640]/g, '').replace(/[أإآ]/g, 'ا').replace(/ة/g, 'ه').replace(/ى/g, 'ي').replace(/ؤ/g, 'و').replace(/ئ/g, 'ي');
@@ -17,21 +18,28 @@ const INDEX: Item[] = [
   { t: 'حجز موعد في العيادات', n: 'السبت إلى الأربعاء، من 8:00 إلى 3:00', h: `${SITE}/ar/clinic`, k: 'دوام اسنان' },
   { t: 'التحقق من شهادة', n: 'خدمة إلكترونية', h: 'https://cert.alkafeel.edu.iq', k: 'وثيقه تخرج' },
   { t: 'جولة 360 درجة', n: 'الحرم الجامعي', h: 'https://panorama.alkafeel.edu.iq', k: 'بانوراما' },
-  { t: 'البحث العلمي', n: 'المجلات والمؤتمرات والمستودع الرقمي', h: `${SITE}/ar/research`, k: 'مجله مؤتمر' },
+  { t: 'البحث العلمي', n: 'المجلات والمؤتمرات والمستودع الرقمي', h: ROUTES.at('research'), k: 'مجله مؤتمر معين الباهر' },
+  { t: 'خطوات التقديم والمستمسكات', n: 'خمس خطوات وقائمة بملفك', h: ROUTES.at('apply'), k: 'قبول تسجيل اوراق وثيقه' },
+  { t: 'عن الجامعة', n: 'التاريخ والأرقام', h: ROUTES.at('about'), k: 'تاسيس احصائيات تصنيف رؤيه' },
+  { t: 'موقع الجامعة على الخريطة', n: 'النجف الأشرف، حي النداء، عمود 23', h: MAP, k: 'عنوان وين مكان' },
   { t: 'آخر الأخبار', n: 'أخبار الجامعة', h: ROUTES.at('news') },
 ];
 
 const Lens = () => <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><circle cx="8.5" cy="8.5" r="5.5" /><path d="m13 13 4.5 4.5" /></svg>;
 
 export function Header() {
-  const [at, setAt] = useState(-1), [q, setQ] = useState(''), [sel, setSel] = useState(0);
-  const dlg = useRef<HTMLDialogElement>(null), list = useRef<HTMLUListElement>(null), arc = useRef<SVGSVGElement>(null), sun = useRef<HTMLSpanElement>(null), dock = useRef<HTMLSpanElement>(null);
+  const [at, setAt] = useState(-1), [tone, setTone] = useState([false, false]), [q, setQ] = useState(''), [sel, setSel] = useState(0);
+  const dlg = useRef<HTMLDialogElement>(null), list = useRef<HTMLUListElement>(null), arc = useRef<SVGSVGElement>(null), sun = useRef<HTMLSpanElement>(null), dock = useRef<HTMLSpanElement>(null), bar = useRef<HTMLElement>(null), low = useRef<HTMLDivElement>(null);
 
   // الشمس تمشي على القوس حسب مكانك الفعلي بالصفحة
   useEffect(() => {
-    let raf = 0;
+    let raf = 0, late = 0;
     const run = () => {
       raf = 0;
+      // لون الزجاج يتبع القسم اللي وراه
+      const zones = [...document.querySelectorAll<HTMLElement>('[data-light]')].map((e) => { const r = e.getBoundingClientRect(); return [r.top, r.bottom, e.dataset.light === 'dawn' ? 1 : e.dataset.light === 'top' ? 2 : 0]; });
+      const lit = (v: number) => zones.some(([a, b, k]) => !(k === 2 && v > innerHeight / 2) && (k === 1 ? a <= innerHeight * (v < innerHeight / 2 ? 0.57 : 0.75) : a <= v) && v <= b), t = lit(74), d = lit(innerHeight - 44);
+      setTone((o) => (o[0] === t && o[1] === d ? o : [t, d]));
       const y = innerHeight * 0.45, tops = NAV.map(([id]) => document.getElementById(id)?.getBoundingClientRect().top ?? NaN);
       if (tops.some(Number.isNaN)) { setAt(document.querySelector('[data-college]') ? 0 : -1); sun.current?.style.setProperty('opacity', '0'); dock.current?.style.setProperty('--p', '0'); return; }
       let i = -1; tops.forEach((t, k) => { if (t <= y) i = k; });
@@ -44,11 +52,13 @@ export function Header() {
         const W = ul.offsetWidth, u = x / W; s.style.opacity = i < 0 ? '0' : '1'; s.style.transform = `translate(${x - 6}px,${14 - 4 * 11 * u * (1 - u) - 6}px)`;
       }
     };
-    const go = () => { raf ||= requestAnimationFrame(run); };
+    const go = () => { raf ||= requestAnimationFrame(run); clearTimeout(late); late = window.setTimeout(run, 180); };
     run(); const t = setTimeout(run, 400);
     addEventListener('scroll', go, { passive: true }); addEventListener('resize', go); addEventListener('hashchange', go);
-    return () => { clearTimeout(t); cancelAnimationFrame(raf); removeEventListener('scroll', go); removeEventListener('resize', go); removeEventListener('hashchange', go); };
+    return () => { clearTimeout(t); clearTimeout(late); cancelAnimationFrame(raf); removeEventListener('scroll', go); removeEventListener('resize', go); removeEventListener('hashchange', go); };
   }, []);
+
+  useEffect(() => { const a = refract(bar.current!), b = refract(low.current!); return () => { a(); b(); }; }, []);
 
   const open = () => { setQ(''); setSel(0); dlg.current?.showModal(); };
   const close = () => dlg.current?.close();
@@ -73,23 +83,23 @@ export function Header() {
       <p className="fixed inset-x-0 top-0 z-50 m-0 h-7 overflow-hidden whitespace-nowrap bg-night px-2 text-center text-[clamp(10px,2.85vw,13px)] leading-7 text-lamp">نموذج مقترح غير رسمي. الموقع الرسمي للجامعة: <a className="underline" href={SITE}>alkafeel.edu.iq</a></p>
 
       {/* الكمبيوتر: كبسولة عائمة وفوق روابطها قوس الشمس */}
-      <header className="fixed left-1/2 top-10 z-40 flex h-[68px] -translate-x-1/2 items-center gap-4 rounded-full border border-white/15 bg-[#061528]/80 pe-3 ps-6 text-white backdrop-blur-xl max-[1023px]:hidden">
-        <a href={ROUTES.home} aria-label="جامعة الكفيل، الرئيسية" className="shrink-0"><img src="/brand/logo_un.png" alt="جامعة الكفيل" width={140} height={42} className="h-[42px] w-auto max-w-none" /></a>
+      <header ref={bar} data-tone={tone[0] ? 'light' : 'dark'} className="glass fixed left-1/2 top-10 z-40 flex h-[68px] -translate-x-1/2 items-center gap-4 rounded-full pe-3 ps-6 max-[1023px]:hidden">
+        <a href={ROUTES.home} aria-label="جامعة الكفيل، الرئيسية" className="shrink-0"><img src={tone[0] ? '/brand/logo.png' : '/brand/logo_un.png'} alt="جامعة الكفيل" width={140} height={42} className="h-[42px] w-[122px] max-w-none object-contain" /></a>
         <nav aria-label="القائمة الرئيسية" className="relative">
-          <svg ref={arc} viewBox="0 0 100 14" preserveAspectRatio="none" className="pointer-events-none absolute inset-x-0 top-0 h-[14px] w-full" aria-hidden="true"><path d="M0 14Q50 -8 100 14" fill="none" stroke="#fff" strokeOpacity=".22" strokeWidth="1" vectorEffect="non-scaling-stroke" /></svg>
+          <svg ref={arc} viewBox="0 0 100 14" preserveAspectRatio="none" className="pointer-events-none absolute inset-x-0 top-0 h-[14px] w-full" aria-hidden="true"><path d="M0 14Q50 -8 100 14" fill="none" stroke="currentColor" strokeOpacity=".28" strokeWidth="1" vectorEffect="non-scaling-stroke" /></svg>
           <span ref={sun} className="nav-sun" aria-hidden="true" />
-          <ul ref={list} className="relative flex">{NAV.map(([id, l], i) => <li key={id}><a href={ROUTES.at(id)} aria-current={at === i ? 'location' : undefined} className={`flex h-[66px] items-center whitespace-nowrap px-4 pt-3 font-medium transition-colors duration-300 min-[1180px]:px-5 ${at === i ? 'text-lamp' : 'text-white/85 hover:text-white'}`}>{l}</a></li>)}</ul>
+          <ul ref={list} className="relative flex">{NAV.map(([id, l], i) => <li key={id}><a href={ROUTES.at(id)} aria-current={at === i ? 'location' : undefined} className={`flex h-[66px] items-center whitespace-nowrap px-3 pt-3 font-medium transition-colors duration-300 min-[1180px]:px-[18px] ${at === i ? (tone[0] ? 'text-deep' : 'text-lamp') : 'opacity-90 hover:opacity-100'}`}>{l}</a></li>)}</ul>
         </nav>
-        <button type="button" onClick={open} aria-label="ابحث في الموقع" title="Ctrl K" className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-white/10 transition-colors duration-200 hover:bg-white/20"><Lens /></button>
-        <a href={`${SITE}/ar/admission_un`} className="flex h-11 shrink-0 items-center rounded-full bg-leaf px-6 font-semibold transition-colors duration-200 hover:bg-[#2B6B32]">التقديم</a>
+        <button type="button" onClick={open} aria-label="ابحث في الموقع" title="Ctrl K" className="grid h-11 w-11 shrink-0 place-items-center chip rounded-full transition-colors duration-200"><Lens /></button>
+        <a href={`${SITE}/ar/admission_un`} className="flex h-11 shrink-0 items-center rounded-full bg-leaf px-6 font-semibold text-white transition-colors duration-200 hover:bg-[#2B6B32]">التقديم</a>
       </header>
 
       {/* الموبايل: الشعار فوق، والبار بمتناول الإبهام */}
       <a href={ROUTES.home} aria-label="جامعة الكفيل، الرئيسية" className="absolute start-5 top-10 z-30 min-[1024px]:hidden"><img src="/brand/logo_un.png" alt="جامعة الكفيل" className="h-[44px] w-auto" /></a>
-      <div className="fixed inset-x-3 bottom-3 z-40 mx-auto flex h-16 max-w-[460px] items-center justify-between gap-2 rounded-full border border-white/15 bg-[#061528]/88 p-2 text-white backdrop-blur-xl min-[1024px]:hidden">
-        <button type="button" onClick={open} className="flex h-12 items-center gap-2.5 rounded-full bg-white/10 px-5 font-semibold"><Lens />القائمة</button>
-        <span ref={dock} className="flex min-w-0 flex-1 flex-col items-center gap-1.5 px-1 text-[13px] leading-5 text-white/85"><span className="truncate">{at < 0 ? 'جامعة الكفيل' : NAV[at][1]}</span><span className="relative h-[3px] w-full max-w-[84px] rounded-full bg-white/20" aria-hidden="true"><i className="dock-sun" /></span></span>
-        <a href={`${SITE}/ar/admission_un`} className="flex h-12 items-center rounded-full bg-leaf px-6 font-semibold">التقديم</a>
+      <div ref={low} data-tone={tone[1] ? 'light' : 'dark'} className="glass fixed inset-x-3 bottom-[max(12px,env(safe-area-inset-bottom))] z-40 mx-auto flex h-16 max-w-[460px] items-center justify-between gap-2 rounded-full p-2 min-[1024px]:hidden">
+        <button type="button" onClick={open} className="flex h-12 items-center gap-2.5 chip rounded-full px-5 font-semibold"><Lens />القائمة</button>
+        <span ref={dock} className="flex min-w-0 flex-1 flex-col items-center gap-1.5 px-1 text-[13px] leading-5"><span className="truncate">{at < 0 ? 'جامعة الكفيل' : NAV[at][1]}</span><span className="relative h-[3px] w-full max-w-[84px] rounded-full bg-current/25" aria-hidden="true"><i className="dock-sun" /></span></span>
+        <a href={`${SITE}/ar/admission_un`} className="flex h-12 items-center rounded-full bg-leaf px-6 font-semibold text-white">التقديم</a>
       </div>
 
       <dialog ref={dlg} aria-label="القائمة والبحث" className="palette" onClick={(e) => { if (e.target === e.currentTarget) close(); }}>

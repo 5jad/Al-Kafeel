@@ -7,8 +7,8 @@
   --color-night:#061528; --color-dusk:#0E2C52; --color-ink:#0A2540; --color-kafeel:#1996D4; --color-deep:#0B5F93; --color-lamp:#FFC06A; --color-leaf:#38833F; --color-sky:#EAF3FA; --color-line:#C5D8E6; --color-slate:#48606F;
 }
 @layer base{
-html{scroll-behavior:smooth;scroll-padding-top:92px}
-body{margin:0;font-family:var(--font-sans);color:var(--color-ink);background:var(--color-sky);line-height:1.8;font-size:17px;-webkit-font-smoothing:antialiased}
+html{background:var(--color-night);scroll-behavior:smooth;scroll-padding-top:92px}
+body{margin:0;font-family:var(--font-sans);color:var(--color-ink);background:var(--color-night);line-height:1.8;font-size:17px;-webkit-font-smoothing:antialiased}
 h1,h2,h3{line-height:1.2;font-weight:700;margin:0;text-wrap:balance}
 :focus-visible{outline:3px solid var(--color-lamp);outline-offset:3px;border-radius:6px}
 }
@@ -34,6 +34,48 @@ h1,h2,h3{line-height:1.2;font-weight:700;margin:0;text-wrap:balance}
 .college{position:absolute;inset:0;visibility:hidden;opacity:0;transform:translate3d(0,26px,0);transition:opacity .35s,transform .55s cubic-bezier(.2,.7,0,1),visibility 0s .35s}
 .college[data-on="1"]{visibility:visible;opacity:1;transform:none;transition-delay:.06s,.06s,0s}
 @media(max-width:899px){.campus{bottom:150px;width:calc(40svh*2.995)}.doors li:first-child{background:var(--color-lamp);color:var(--color-night)}}
+/* زجاج البار: الأساس blur ولمعة حواف، والانكسار يضاف بـ lib/glass.ts حيث يشتغل */
+.glass{--tint:rgb(6 21 40/.5);--rim:255 255 255;color:#fff;background:linear-gradient(rgb(255 255 255/.13),transparent 45%,rgb(255 255 255/.05)),var(--tint);-webkit-backdrop-filter:blur(16px) saturate(1.8);backdrop-filter:blur(16px) saturate(1.8);box-shadow:inset 0 0 14px rgb(var(--rim)/.1),0 12px 34px -8px rgb(6 21 40/.42);transition:color .35s,background-color .35s}
+.glass[data-refract]{backdrop-filter:var(--refract) blur(7px) saturate(1.7)}
+.glass::after{content:"";position:absolute;inset:0;border-radius:inherit;padding:1.25px;background:linear-gradient(155deg,rgb(var(--rim)/.85),rgb(var(--rim)/.12) 32%,rgb(var(--rim)/.08) 64%,rgb(var(--rim)/.55));-webkit-mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);pointer-events:none}
+.glass[data-tone=light]{--tint:rgb(255 255 255/.7);color:var(--color-ink);box-shadow:inset 0 0 14px rgb(255 255 255/.6),0 0 0 1px rgb(10 37 64/.08),0 12px 34px -10px rgb(6 21 40/.3)}
+.glass .chip{background:rgb(255 255 255/.14)} .glass .chip:hover{background:rgb(255 255 255/.24)}
+.glass[data-tone=light] .chip{background:rgb(10 37 64/.09)} .glass[data-tone=light] .chip:hover{background:rgb(10 37 64/.16)}
+@media(prefers-reduced-transparency:reduce){.glass{--tint:#0A2240;backdrop-filter:none;-webkit-backdrop-filter:none}.glass[data-tone=light]{--tint:#fff}}
+
+/* خطوات التقديم: الضوء ينزل على الخط */
+.path{position:relative;padding-inline-start:64px}
+.path::before,.path::after{content:"";position:absolute;inset-inline-start:21px;top:22px;bottom:var(--end,60px);width:3px;border-radius:3px;background:var(--color-line)}
+.path::after{background:linear-gradient(var(--color-kafeel),var(--color-lamp));transform:scaleY(var(--p,0));transform-origin:top}
+.path li{position:relative;padding-bottom:38px}
+.path li:last-child{padding-bottom:0}
+.path .dot{position:absolute;z-index:1;inset-inline-start:-64px;top:-1px;display:grid;place-items:center;width:45px;height:45px;border-radius:50%;background:#fff;border:3px solid var(--color-line);font-weight:700;color:var(--color-slate);transition:background-color .35s,border-color .35s,color .35s}
+.path li[data-on="1"] .dot{background:var(--color-lamp);border-color:var(--color-lamp);color:var(--color-night)}
+
+/* أسماء الجامعة: كل اسم يكبر ويثقل */
+.names li{display:grid;grid-template-columns:96px 1fr;align-items:baseline;line-height:1.35;font-weight:300;color:#5D7C92;transition:color .7s,font-weight .7s}
+.names li[data-on="1"]{color:var(--color-ink);font-weight:700}
+.names li:last-child[data-on="1"]{color:var(--color-deep)}
+.names .yr{font-size:18px;font-weight:600;color:var(--color-slate)}
+@media(max-width:899px){.names li{grid-template-columns:1fr;margin-bottom:14px}.names .yr{font-size:15px;line-height:1.5}}
+
+/* المؤتمرات على خط الزمن */
+.conf{position:relative;height:104px;margin-inline:22px}
+.conf::before{content:"";position:absolute;inset-inline:0;top:32px;height:2px;background:rgb(255 255 255/.25)}
+.conf>span{position:absolute;top:0;inset-inline-start:calc(var(--x)*100%);width:0;height:64px;display:flex;justify-content:center}
+.conf i{position:absolute;top:calc(33px - (6px + var(--s)*1.7px));width:calc((6px + var(--s)*1.7px)*2);height:calc((6px + var(--s)*1.7px)*2);border-radius:50%;background:var(--color-lamp);box-shadow:0 0 22px rgb(255 192 106/.5)}
+.conf b{position:absolute;top:62px;font-size:17px}
+@media(max-width:899px){.conf b{font-size:13px}.conf i{scale:.72}.conf>span:nth-child(4) b,.conf>span:nth-child(6) b{top:-4px}}
+
+.faq summary{list-style:none} .faq summary::-webkit-details-marker{display:none}
+.faq summary::after{content:"";flex:none;width:11px;height:11px;border:solid var(--color-lamp);border-width:0 2.5px 2.5px 0;transform:rotate(45deg);transition:transform .25s}
+.faq[open] summary::after{transform:rotate(225deg)}
+
+/* صورة الفوتر: left/translate فيزيائي داخل صندوق، حتى ما تنزاح مع RTL */
+.foot-photo{position:relative;margin-top:36px;height:calc(max(100vw,1000px)*.334);overflow:hidden}
+.foot-photo img{position:absolute;top:0;left:50%;width:max(100vw,1000px);max-width:none;height:auto;transform:translateX(-50%)}
+@media(max-width:1023px){.foot-photo{margin-top:-56px;height:calc(334px + 84px);background:linear-gradient(transparent 60%,var(--color-night) 80%)}.foot-photo::after{content:"";position:absolute;inset:auto 0 0;height:190px;background:linear-gradient(transparent,var(--color-night) 60%)}}
+
 /* البار */
 .nav-sun{position:absolute;left:0;top:0;width:12px;height:12px;border-radius:50%;background:var(--color-lamp);box-shadow:0 0 0 4px rgb(255 192 106/.22),0 0 18px 4px rgb(255 192 106/.55);opacity:0;transition:opacity .3s;pointer-events:none}
 .dock-sun{position:absolute;top:50%;right:calc(var(--p,0)*100%);width:9px;height:9px;margin:-4.5px -4.5px 0 0;border-radius:50%;background:var(--color-lamp);box-shadow:0 0 10px 2px rgb(255 192 106/.6)}
@@ -64,7 +106,7 @@ h1,h2,h3{line-height:1.2;font-weight:700;margin:0;text-wrap:balance}
 /* بوابة الحرم */
 .gate{clip-path:inset(calc(20%*(1 - var(--g,1))) calc(var(--sx)*(1 - var(--g,1))) calc(0% + 6%*(1 - var(--g,1))) calc(var(--sx)*(1 - var(--g,1))) round calc(50vw*(1 - var(--g,1))) calc(50vw*(1 - var(--g,1))) 0 0);--sx:35%}
 @media(max-width:899px){.gate{--sx:16%}}
-.scene{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .7s;transform:scale(calc(1.18 - .18*var(--g,1)))}
+.scene{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:var(--at) 50%;opacity:0;transition:opacity .7s;transform:scale(calc(1.18 - .18*var(--g,1)))}
 .scene[data-on="1"]{opacity:1}
 .rail-x{scrollbar-width:none} .rail-x::-webkit-scrollbar{display:none}
-@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition-duration:.01ms!important;animation-duration:.01ms!important}}
+@media(prefers-reduced-motion:reduce){html{background:var(--color-night);scroll-behavior:auto}*{transition-duration:.01ms!important;animation-duration:.01ms!important}}

@@ -8,7 +8,7 @@ export const metadata: Metadata = {
   description: 'نموذج مقترح غير رسمي لإعادة تصميم موقع جامعة الكفيل في النجف الأشرف.',
   robots: { index: false, follow: false },
 };
-export const viewport: Viewport = { width: 'device-width', initialScale: 1 };
+export const viewport: Viewport = { width: 'device-width', initialScale: 1, viewportFit: 'cover', themeColor: '#061528' };
 
 export default function Layout({ children }: { children: ReactNode }) {
   return <html lang="ar" dir="rtl"><head><link rel="preload" href="/fonts/alexandria-arabic-wght-normal.woff2" as="font" type="font/woff2" crossOrigin="" /></head><body><Header />{children}<Footer /></body></html>;

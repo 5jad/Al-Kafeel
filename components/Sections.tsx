@@ -1,10 +1,10 @@
 'use client';
 import { useEffect, useState } from 'react';
-import { CALENDAR, CLINICS, NEWS, NUMBERS, SITE, STUDENT_LINKS } from '@/data/site';
+import { CALENDAR, CLINICS, FAQ, NEWS, SITE, STUDENT_LINKS } from '@/data/site';
 
 export function Clinics() {
   return (
-    <section id="clinics" className="bg-white">
+    <section id="clinics" data-light className="bg-white">
       <div className="grid min-[900px]:grid-cols-2">
         <div className="relative min-h-[320px] overflow-hidden min-[900px]:min-h-[820px]"><img src="/photo/clinic.webp" alt="عيادة أسنان تعليمية في الجامعة، يعمل فيها الطلبة على كراسي العلاج" loading="lazy" width={1300} height={900} className="absolute inset-0 h-full w-full object-cover" /></div>
         <div className="flex flex-col justify-center px-5 py-16 min-[900px]:max-w-[660px] min-[900px]:px-16">
@@ -41,19 +41,9 @@ export function Students() {
         </> : <p className="text-[24px]">لا توجد مواعيد قادمة. راجع التقويم الكامل.</p>}
         <ul className="grid gap-1 max-[899px]:grid-cols-2">{STUDENT_LINKS.map((l) => <li key={l.label}><a href={l.href} className="lnk text-[19px] max-[899px]:text-[17px]">{l.label}</a></li>)}</ul>
       </div>
-    </section>
-  );
-}
-
-export function Numbers() {
-  const size = ['min-[900px]:text-[clamp(90px,12.5vw,184px)]', 'min-[900px]:text-[clamp(90px,12.5vw,184px)]', 'min-[900px]:text-[clamp(60px,7vw,104px)]', 'min-[900px]:text-[clamp(60px,7vw,104px)]'];
-  return (
-    <section id="numbers" className="bg-sky py-20 min-[900px]:py-28">
-      <div className="wrap">
-        <h2 className="sr-only">الجامعة بالأرقام</h2>
-        <ul className="grid gap-x-16 gap-y-10 min-[900px]:grid-cols-2 min-[900px]:gap-y-14">
-          {NUMBERS.map((x, i) => <li key={x.label} className={i > 1 ? 'min-[900px]:flex min-[900px]:items-center min-[900px]:gap-8' : ''}><p className={`text-[80px] font-bold leading-[1.05] ${size[i]} ${i % 2 ? 'text-kafeel' : 'text-ink'}`}>{x.n}</p><div><p className="mt-2 max-w-[34ch] text-[19px] leading-8">{x.label}</p><a href={x.href} className="lnk text-[15px]">{x.src}</a></div></li>)}
-        </ul>
+      <div className="wrap grid gap-x-16 gap-y-6 pb-20 min-[900px]:grid-cols-[1fr_2fr] min-[900px]:pb-28">
+        <h3 className="text-[clamp(26px,2.6vw,38px)]">أسئلة الطلبة</h3>
+        <div className="border-b border-white/20">{FAQ.map(([q, t]) => <details key={q} name="faq" className="faq border-t border-white/20"><summary className="flex min-h-16 cursor-pointer items-center justify-between gap-4 py-3 text-[18px] font-semibold leading-8">{q}</summary><p className="max-w-[60ch] pb-5 text-[#CFE2F1]">{t}</p></details>)}</div>
       </div>
     </section>
   );
@@ -61,7 +51,7 @@ export function Numbers() {
 
 export function News() {
   return (
-    <section id="news" className="overflow-clip bg-white py-20 min-[900px]:py-28">
+    <section id="news" data-light className="overflow-clip bg-white py-20 min-[900px]:py-28">
       <div className="wrap flex items-end justify-between gap-4"><h2 className="h2">آخر الأخبار</h2><a href={`${SITE}/news`} className="lnk shrink-0">كل الأخبار</a></div>
       <ul className="rail-x mt-8 flex snap-x snap-proximity gap-5 overflow-x-auto pb-4 ps-[max(20px,calc((100vw-1280px)/2))] pe-5 scroll-ps-[max(20px,calc((100vw-1280px)/2))]" tabIndex={0} aria-label="آخر الأخبار، مرر أفقياً">
         {NEWS.map((n, i) => (

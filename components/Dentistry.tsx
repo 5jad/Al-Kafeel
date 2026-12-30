@@ -43,7 +43,7 @@ export default function Dentistry() {
           </div>
         </div>
       </section>
-      <section className="bg-white py-20 min-[900px]:py-28">
+      <section data-light className="bg-white py-20 min-[900px]:py-28">
         <div className="wrap">
           <h2 className="h2">البرنامج باختصار</h2>
           <dl className="mt-10 grid grid-cols-2 gap-x-10 gap-y-9 min-[900px]:grid-cols-3">{FACTS.map(([k, v]) => <div key={k}><dt className="text-slate">{k}</dt><dd className="m-0 mt-1 text-[clamp(20px,2.3vw,32px)] font-bold leading-[1.45]">{v}</dd></div>)}</dl>

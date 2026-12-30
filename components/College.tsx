@@ -27,7 +27,7 @@ export default function College({ id }: { id: string }) {
           </div>
         </div>
       </section>
-      <section id="programs" className="bg-white py-20 min-[900px]:py-28">
+      <section id="programs" data-light className="bg-white py-20 min-[900px]:py-28">
         <div className="wrap">
           <h2 className="h2">{programs.length > 1 ? 'أقسام الكلية وحدودها' : 'القبول في الكلية'}</h2>
           {programs.length ? (
