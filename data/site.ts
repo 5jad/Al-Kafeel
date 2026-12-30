@@ -53,7 +53,6 @@ export const STUDENT_LINKS = [
   { label: 'الجداول الدراسية', href: `${SITE}/ar/tables` },
   { label: 'نظام السراج', href: 'https://learning.alkafeel.edu.iq/' },
   { label: 'مسار بولونيا', href: 'https://alkafeel.bis.edu.iq' },
-  { label: 'التقويم الكامل', href: `${SITE}/ar/acadmic_calender` },
 ];
 
 export type College = { id: string; name: string; text: string; depts?: string[]; href: string; site: string };

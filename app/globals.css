@@ -14,7 +14,9 @@ h1,h2,h3{line-height:1.2;font-weight:700;margin:0;text-wrap:balance}
 }
 @layer components{
 .wrap{width:min(1280px,100% - 40px);margin-inline:auto}
-.h2{font-size:clamp(34px,5vw,72px)}
+.h2{font-size:clamp(32px,4.2vw,60px)}
+.lead{margin-top:14px;max-width:56ch;font-size:clamp(17px,1.4vw,20px);color:var(--color-slate)}
+.sec{padding-block:clamp(72px,8vw,116px)}
 .btn{display:inline-flex;align-items:center;justify-content:center;min-height:56px;padding-inline:32px;border-radius:999px;font-weight:600;transition:background-color .2s,color .2s,border-color .2s}
 .btn-lamp{background:var(--color-lamp);color:var(--color-night)} .btn-lamp:hover{background:#FFD79C}
 .btn-glass{border:1px solid rgb(255 255 255/.4);color:#fff;background:rgb(6 21 40/.35)} .btn-glass:hover{border-color:#fff;background:rgb(6 21 40/.6)}
@@ -26,13 +28,20 @@ h1,h2,h3{line-height:1.2;font-weight:700;margin:0;text-wrap:balance}
 .stick{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden}
 .sky,.sky>i{position:absolute;inset:0}
 .sky-dusk{background:radial-gradient(90% 46% at 50% 74%,#E79A6A 0%,rgb(205 122 104/.75) 22%,rgb(120 98 138/.45) 52%,transparent 78%),linear-gradient(#071B38 0%,#12396B 42%,#3A5F92 66%,#7A7698 80%)}
-.sky-night{background:radial-gradient(70% 70% at var(--gx,30%) 50%,#103A66 0%,#0A2444 45%,#061528 100%);opacity:var(--night,0)}
+.sky-night{background:radial-gradient(70% 70% at var(--gx,30%) 50%,#1C649E 0%,#114473 48%,#0A2C52 100%);opacity:var(--night,0)}
 .sky-dawn{position:absolute;inset-inline:0;top:100%;height:260svh;background:linear-gradient(transparent,rgb(58 95 146/.75) 14%,#C98A78 27%,#F7C08C 36%,#FBE3C6 44%,#CFE4F4 53%,#EAF3FA 61%);transform:translate3d(0,calc(var(--dawn,0)*-100%),0);will-change:transform}
 .campus{position:absolute;left:50%;bottom:0;width:max(100vw,calc(44svh*2.995));max-width:none;transform:translate3d(-50%,calc(var(--rise,0)*130%),0) scale(calc(1 + var(--rise,0)*.12));transform-origin:50% 100%;will-change:transform}
 .light{position:absolute;inset:0;width:100%;height:100%;display:block}
 .hero-ui{opacity:calc(1 - var(--rise,0)*2.6);transform:translate3d(0,calc(var(--rise,0)*-90px),0)}
-.college{position:absolute;inset:0;visibility:hidden;opacity:0;transform:translate3d(0,26px,0);transition:opacity .35s,transform .55s cubic-bezier(.2,.7,0,1),visibility 0s .35s}
-.college[data-on="1"]{visibility:visible;opacity:1;transform:none;transition-delay:.06s,.06s,0s}
+.track{position:absolute;inset:0;display:flex;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;overscroll-behavior-x:contain;scrollbar-width:none;visibility:hidden;opacity:0;transition:opacity .35s,visibility 0s .35s}
+.track::-webkit-scrollbar{display:none}
+.track[data-live="1"]{visibility:visible;opacity:1;pointer-events:auto;transition-delay:0s}
+.track:focus-visible{outline-offset:-6px}
+.college{flex:0 0 100%;height:100%;scroll-snap-align:start;scroll-snap-stop:always;opacity:.25;transition:opacity .3s}
+.college[data-on="1"]{opacity:1}
+.step{pointer-events:auto;display:grid;place-items:center;flex:none;width:44px;height:44px;border-radius:50%;border:1px solid rgb(255 255 255/.35);transition:opacity .2s,border-color .2s}
+.step:hover{border-color:#fff}.step:disabled{opacity:.3}
+.step path{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 @media(max-width:899px){.campus{bottom:164px;width:calc(40svh*2.995)}.doors li:first-child{background:var(--color-lamp);color:var(--color-night)}}
 /* خطوات التقديم: الضوء ينزل على الخط */
 .path{position:relative;padding-inline-start:64px}
@@ -52,14 +61,14 @@ h1,h2,h3{line-height:1.2;font-weight:700;margin:0;text-wrap:balance}
 
 /* المؤتمرات على خط الزمن */
 .conf{position:relative;height:104px;margin-inline:22px}
-.conf::before{content:"";position:absolute;inset-inline:0;top:32px;height:2px;background:rgb(255 255 255/.25)}
+.conf::before{content:"";position:absolute;inset-inline:0;top:32px;height:2px;background:var(--color-line)}
 .conf>span{position:absolute;top:0;inset-inline-start:calc(var(--x)*100%);width:0;height:64px;display:flex;justify-content:center}
-.conf i{position:absolute;top:calc(33px - (6px + var(--s)*1.7px));width:calc((6px + var(--s)*1.7px)*2);height:calc((6px + var(--s)*1.7px)*2);border-radius:50%;background:var(--color-lamp);box-shadow:0 0 22px rgb(255 192 106/.5)}
+.conf i{position:absolute;top:calc(33px - (6px + var(--s)*1.7px));width:calc((6px + var(--s)*1.7px)*2);height:calc((6px + var(--s)*1.7px)*2);border-radius:50%;background:var(--color-lamp);box-shadow:0 0 0 4px var(--color-sky)}
 .conf b{position:absolute;top:62px;font-size:17px}
 @media(max-width:899px){.conf b{font-size:13px}.conf i{scale:.72}.conf>span:nth-child(4) b,.conf>span:nth-child(6) b{top:-4px}}
 
 .faq summary{list-style:none} .faq summary::-webkit-details-marker{display:none}
-.faq summary::after{content:"";flex:none;width:11px;height:11px;border:solid var(--color-lamp);border-width:0 2.5px 2.5px 0;transform:rotate(45deg);transition:transform .25s}
+.faq summary::after{content:"";flex:none;width:11px;height:11px;border:solid var(--color-deep);border-width:0 2.5px 2.5px 0;transform:rotate(45deg);transition:transform .25s}
 .faq[open] summary::after{transform:rotate(225deg)}
 
 /* صورة الفوتر: left/translate فيزيائي داخل صندوق، حتى ما تنزاح مع RTL */
@@ -92,7 +101,9 @@ h1,h2,h3{line-height:1.2;font-weight:700;margin:0;text-wrap:balance}
 .static .stick{position:relative;height:auto;overflow:visible}
 .static .hero-box{position:relative;height:100svh;overflow:hidden}
 .static .colleges-ui{position:relative;inset:auto;opacity:1;pointer-events:auto;padding-block:64px}
-.static .college{position:relative;visibility:visible;opacity:1;transform:none;padding-block:28px;border-top:1px solid rgb(255 255 255/.18)}
+.stage.static{background:#0A2C52}
+.static .track{position:static;display:block;overflow:visible;visibility:visible;opacity:1;pointer-events:auto}
+.static .college{height:auto;opacity:1;padding-block:28px;border-top:1px solid rgb(255 255 255/.18)}
 .static .rail,.static .light{display:none}
 .static .anchor{top:100svh!important}
 
@@ -101,6 +112,9 @@ h1,h2,h3{line-height:1.2;font-weight:700;margin:0;text-wrap:balance}
 @media(max-width:899px) and (max-height:719px){.hero-line{display:none}}
 
 /* قرص المعدل */
+.dial{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.35fr);grid-template-areas:"head arc" "pick arc";column-gap:40px;margin-bottom:24px}
+.dial-head{grid-area:head;align-self:end}.dial-arc{grid-area:arc;align-self:center}.dial-pick{grid-area:pick;margin-top:34px}
+@media(max-width:899px){.dial{grid-template-columns:minmax(0,1fr);grid-template-areas:"head" "arc" "pick"}.dial-pick{margin-top:14px}}
 .bead{transition:fill .25s,r .3s cubic-bezier(.2,1.6,.4,1)}
 .tile{transition:background-color .3s,color .3s,border-color .3s}
 

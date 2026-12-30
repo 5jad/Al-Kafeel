@@ -13,6 +13,7 @@ const INDEX: Item[] = [
   ...PROGRAMS.map((p) => ({ t: p.name, n: `برنامج دراسي، الحد الأدنى ${p.am}`, h: ROUTES.program(p.id), k: 'قسم معدل' })),
   ...CLINICS.map(([t, n]) => ({ t: `عيادة ${t}`, n, h: ROUTES.at('clinics'), k: 'اسنان علاج' })),
   ...STUDENT_LINKS.map((l) => ({ t: l.label, n: 'خدمات الطلبة', h: l.href, k: 'طالب جدول' })),
+  { t: 'التقويم الكامل', n: 'خدمات الطلبة', h: `${SITE}/ar/acadmic_calender`, k: 'عطله امتحانات موعد' },
   { t: 'اعرف برامجك من معدلك', n: 'حاسبة القبول', h: ROUTES.at('admission'), k: 'معدل قبول حاسبه' },
   { t: 'التقديم على الجامعة', n: 'الشروط والخطوات', h: `${SITE}/ar/admission_un`, k: 'قبول تسجيل شروط' },
   { t: 'حجز موعد في العيادات', n: 'السبت إلى الأربعاء، من 8:00 إلى 3:00', h: `${SITE}/ar/clinic`, k: 'دوام اسنان' },

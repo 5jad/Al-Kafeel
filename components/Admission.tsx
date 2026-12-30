@@ -30,10 +30,11 @@ export default function Admission() {
   const [sx, sy] = at(avg, RR);
 
   return (
-    <section id="admission" className="relative z-10 overflow-clip pt-24 pb-20 max-[899px]:pt-16 min-[900px]:pb-28">
+    <section id="admission" className="relative z-10 overflow-clip sec">
       <div className="wrap">
-        <h2 className="h2 text-center">معدلك يفتح أي باب؟</h2>
-        <div className="relative mx-auto mt-4 max-w-[1040px]">
+        <div className="dial">
+        <div className="dial-head"><h2 className="h2">معدلك يفتح أي باب؟</h2><p className="lead">حرّك الشمس على القوس أو اكتب معدلك.</p></div>
+        <div className="dial-arc relative">
           <svg ref={svg} viewBox="0 0 1280 700" className="block w-full select-none max-[899px]:-mx-5 max-[899px]:w-[calc(100%+40px)]" aria-hidden="true">
             <defs>
               <linearGradient id="arc" x1="1" x2="0"><stop stopColor="#1996D4" /><stop offset="1" stopColor="#0B5F93" /></linearGradient>
@@ -55,17 +56,19 @@ export default function Admission() {
             <label htmlFor="avg" className="font-semibold text-slate max-[899px]:text-[14px]">معدلك في الإعدادية</label>
             <input id="avg" inputMode="decimal" value={text} dir="ltr" autoComplete="off"
               onChange={(e) => { const s = e.target.value.replace(',', '.'); setText(s); const v = parseFloat(s); if (v >= 50 && v <= 100) setAvg(v); }} onBlur={() => set(parseFloat(text) || avg)}
-              className="pointer-events-auto w-[3.4em] bg-transparent text-center text-[clamp(64px,13vw,172px)] font-bold leading-[1.1] outline-none focus-visible:outline-3 focus-visible:outline-lamp" />
+              className="pointer-events-auto w-[3.4em] bg-transparent text-center text-[clamp(64px,9.5vw,132px)] font-bold leading-[1.1] outline-none focus-visible:outline-3 focus-visible:outline-lamp" />
           </div>
         </div>
         <input id="avg-range" type="range" min="50" max="100" step="0.5" value={avg} onChange={(e) => set(+e.target.value)} aria-label="معدلك في الإعدادية" className="sr-only focus-visible:not-sr-only focus-visible:mx-auto focus-visible:block focus-visible:w-[300px]" />
-        <div className="mt-2 flex flex-wrap items-center justify-center gap-x-8 gap-y-3">
+        <div className="dial-pick"><div className="flex flex-wrap gap-3">
           <Choice legend="الفرع" name="branch" value={branch} onChange={(v) => setBranch(v as Branch)} options={BRANCHES} />
           <Choice legend="الدراسة" name="shift" value={shift} onChange={(v) => setShift(v as 'am' | 'pm')} options={[{ id: 'am', label: 'صباحي' }, { id: 'pm', label: 'مسائي' }]} />
         </div>
-        <p aria-live="polite" className="mt-9 text-center text-[clamp(20px,2.2vw,28px)] font-semibold leading-[1.6]">
+        <p aria-live="polite" className="mt-6 text-[clamp(20px,1.9vw,26px)] font-semibold leading-[1.6]">
           {open ? <>البرامج المتاحة لك: {open} من {list.length}</> : shift === 'am' ? 'لا يوجد برنامج صباحي بهذا المعدل. جرّب الدراسة المسائية.' : 'لا يوجد برنامج مسائي بهذا المعدل. اسأل شعبة التسجيل عن القنوات الأخرى.'}
         </p>
+        </div>
+        </div>
         <ul className="mt-6">
           {groups.map(({ c, items }) => { const ok = avg >= c; return (
             <li key={c} className={`grid grid-cols-[84px_1fr] items-start gap-x-5 border-t border-line py-5 min-[900px]:grid-cols-[170px_1fr] min-[900px]:py-7 ${ok ? '' : 'text-slate'}`}>
