@@ -1,0 +1,2 @@
+# enc.sh <مجلد اللقطات> <صوت> <الناتج>
+ffmpeg -y -hide_banner -loglevel error -framerate 30 -i $1/%04d.jpg -i $2 -vf "noise=alls=2:allf=t,scale=out_color_matrix=bt709:out_range=tv,format=yuv420p" -af "loudnorm=I=-16:TP=-1.5" -ar 48000 -c:v libx264 -preset medium -crf 20 -maxrate 7M -bufsize 12M -colorspace bt709 -color_primaries bt709 -color_trc bt709 -c:a aac -b:a 192k -movflags +faststart -shortest $3

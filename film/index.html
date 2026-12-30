@@ -1,0 +1,38 @@
+<!DOCTYPE html><html lang="ar" dir="rtl"><meta charset="utf-8"><style>
+@font-face{font-family:Alexandria;src:url(fonts/alexandria-arabic-wght-normal.woff2);font-weight:100 900;unicode-range:U+0600-06FF,U+0750-077F,U+200C-200E,U+FB50-FDFF,U+FE70-FEFC}
+@font-face{font-family:Alexandria;src:url(fonts/alexandria-latin-wght-normal.woff2);font-weight:100 900;unicode-range:U+0000-00FF,U+2000-206F}
+*{margin:0;box-sizing:border-box}body{width:1080px;height:1920px;overflow:hidden;font-family:Alexandria;background:#061528;color:#fff;position:relative}
+.full{position:absolute;inset:0;overflow:hidden}.c{position:absolute;inset-inline:60px;text-align:center}
+#dusk{background:radial-gradient(110% 34% at 50% 71%,#E79A6A 0%,rgb(205 122 104/.75) 24%,rgb(120 98 138/.45) 54%,transparent 80%),linear-gradient(#071B38 0%,#12396B 40%,#3A5F92 62%,#7A7698 76%)}
+#night{background:radial-gradient(90% 55% at 50% 40%,#1C649E 0%,#114473 48%,#0A2C52 100%)}
+#campus{position:absolute;left:50%;bottom:0;width:2350px;transform-origin:50% 100%}
+#shade{position:absolute;inset:auto 0 0;height:520px;background:linear-gradient(transparent,rgb(6 21 40/.82))}
+#gl{position:absolute;inset:0;width:1080px;height:1920px}#dark{background:#040E1C}
+#dawn{position:absolute;inset-inline:0;top:100%;height:5000px;background:linear-gradient(transparent,rgb(58 95 146/.75) 14%,#C98A78 27%,#F7C08C 36%,#FBE3C6 44%,#CFE4F4 53%,#EAF3FA 61%)}
+#day{background:#EAF3FA}
+#t1{top:300px;font-size:62px;font-weight:400;color:#DCEBF7}#t2{top:392px;font-size:112px;font-weight:700;line-height:1.35}
+#names b{position:absolute;inset-inline:50px;top:1150px;height:330px;display:flex;align-items:center;justify-content:center;text-align:center;font-size:128px;line-height:1.25;font-weight:700}
+#n3{font-size:106px!important;padding-inline:60px}
+#seven{top:1520px;display:flex;gap:14px;inset-inline:190px}#seven i{flex:1;height:6px;border-radius:6px;background:linear-gradient(#FFC06A,#FFC06A) right/calc(var(--f,0)*100%) 100% no-repeat,rgb(255 255 255/.28)}
+#dial{color:#0A2540}#dial h2{position:absolute;top:310px;inset-inline:40px;text-align:center;font-size:96px;line-height:1.3}
+#dial svg{position:absolute;top:560px;left:0;overflow:visible}#dial text{font:600 34px Alexandria;text-anchor:middle;direction:ltr}
+#avg{position:absolute;top:880px;inset-inline:0;text-align:center;font-size:230px;font-weight:700;line-height:1.1;direction:ltr}
+#lbl{position:absolute;top:1235px;inset-inline:30px;text-align:center;font-size:88px;font-weight:700;color:#0B5F93;line-height:1.4}#cnt{position:absolute;top:1385px;inset-inline:0;text-align:center;font-size:44px;color:#48606F}
+#t4{top:300px;font-size:76px;font-weight:700;line-height:1.35;color:#0A2540}
+#phone{position:absolute;left:212px;top:560px;width:656px;height:1390px;border-radius:92px;background:#0A1A2E;padding:16px;box-shadow:0 0 0 3px #34506B,0 70px 130px -30px rgb(6 21 40/.55),0 30px 50px -20px rgb(6 21 40/.35)}
+#phone div{width:624px;height:1353px;border-radius:78px;overflow:hidden;background:#fff}#phone img{width:624px;display:block}
+#t5{top:300px;font-size:92px;font-weight:700;line-height:1.35;color:#0A2540}
+#lap{position:absolute;left:78px;top:720px;width:924px;height:620px;transform-origin:50% 48%;visibility:hidden}
+#lid{position:absolute;inset:0 0 auto;height:592px;padding:14px;border-radius:26px 26px 6px 6px;background:#0A1A2E;box-shadow:0 0 0 2px #34506B;transform-origin:50% 100%}#lid div{height:560px;border-radius:13px 13px 3px 3px;overflow:hidden;background:#061528}#desk{width:896px;display:block}
+#base2{position:absolute;top:592px;left:-54px;width:1032px;height:26px;border-radius:4px 4px 22px 22px;background:linear-gradient(90deg,#7F97AB,#DCE7F0 8%,#C3D2DE 50%,#DCE7F0 92%,#7F97AB);box-shadow:0 60px 80px -14px rgb(6 21 40/.45)}#base2:after{content:"";position:absolute;top:0;left:436px;width:160px;height:9px;border-radius:0 0 9px 9px;background:#93A9BB}
+#e1{top:905px;font-size:60px;color:#DCEBF7}#e2{top:985px;font-size:120px;font-weight:700;line-height:1.35}#e3{top:1210px;font-size:42px;color:#FFC06A;font-weight:600}
+#tag{position:absolute;z-index:40;top:236px;inset-inline:0;text-align:center;font-size:27px;font-weight:500;opacity:.9}#sheen{display:none}
+</style><body>
+<div class="full" id="day-world" style="z-index:10;pointer-events:none"><div class="full" style="visibility:hidden"></div></div>
+<div class="full" id="night-world"><div class="full" id="dusk"></div><div class="full" id="night"></div><canvas id="gl"></canvas><img id="campus" src="photo/dusk.webp"><div id="shade"></div><div class="full" id="dark" style="z-index:-1"></div>
+<div class="c" id="t1">هكذا تخيّلت موقع</div><div class="c" id="t2">جامعة الكفيل</div><div id="names"></div><div class="c" id="seven"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+<div class="c" id="e1">إهداء إلى</div><div class="c" id="e2">جامعة الكفيل</div><div class="c" id="e3">تصميم وتطوير: سجاد أمان</div></div>
+<div class="full" style="z-index:5" id="over"><div id="dawn"></div><div class="full" id="day"></div>
+<div class="full" id="dial"><h2>معدلك يفتح أي باب؟</h2><svg width="1080" height="640"><defs><linearGradient id="gr" x1="1" x2="0"><stop stop-color="#1996D4"/><stop offset="1" stop-color="#0B5F93"/></linearGradient><radialGradient id="su"><stop stop-color="#FFC06A" stop-opacity=".8"/><stop offset="1" stop-color="#FFC06A" stop-opacity="0"/></radialGradient></defs><path id="base" fill="none" stroke="#C5D8E6" stroke-width="18" stroke-linecap="round"/><path id="prog" fill="none" stroke="url(#gr)" stroke-width="18" stroke-linecap="round"/><g id="beads"></g><circle id="halo" r="95" fill="url(#su)"/><circle id="sun" r="29" fill="#FFC06A" stroke="#fff" stroke-width="7"/></svg><div id="avg"></div><div id="lbl"></div><div id="cnt"></div></div>
+<div class="c" id="t4">من التقديم<br>إلى موعد العيادة</div><div id="phone"><div><img id="live"></div></div><div class="c" id="t5">بنفس الروح<br>على الحاسوب</div><div id="lap"><div id="lid"><div><img id="desk"></div></div><div id="base2"></div></div></div>
+<!--tag--><div id="tag">نموذج مقترح غير رسمي</div><div id="sheen"></div><script src="film.js"></script></body></html>

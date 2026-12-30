@@ -8,3 +8,6 @@ archive
 screenshots
 alkafeel-preview.html
 .wrangler
+
+film/build
+film/*.mp4
