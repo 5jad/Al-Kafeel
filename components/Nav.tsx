@@ -1,6 +1,6 @@
 'use client';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { refract } from '@/lib/glass';
+import EmblemSvg from './EmblemSvg';
 import { CLINICS, COLLEGES, MAP, PROGRAMS, ROUTES, SITE, STUDENT_LINKS } from '@/data/site';
 
 const NAV = [['colleges', 'الكليات'], ['admission', 'القبول'], ['campus', 'الحرم'], ['clinics', 'العيادات'], ['today', 'الطلبة'], ['about', 'الجامعة'], ['news', 'الأخبار']] as const;
@@ -27,43 +27,43 @@ const INDEX: Item[] = [
 
 const Lens = () => <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><circle cx="8.5" cy="8.5" r="5.5" /><path d="m13 13 4.5 4.5" /></svg>;
 
-export function Header() {
-  const [at, setAt] = useState(-1), [tone, setTone] = useState([false, false]), [q, setQ] = useState(''), [sel, setSel] = useState(0);
-  const dlg = useRef<HTMLDialogElement>(null), list = useRef<HTMLUListElement>(null), arc = useRef<SVGSVGElement>(null), sun = useRef<HTMLSpanElement>(null), dock = useRef<HTMLSpanElement>(null), bar = useRef<HTMLElement>(null), low = useRef<HTMLDivElement>(null);
+const RIGHT = NAV.slice(0, 4), LEFT = NAV.slice(4);
+const line = { fill: 'none', stroke: 'currentColor', strokeWidth: 1.8, strokeLinecap: 'round', strokeLinejoin: 'round' } as const;
+// تبويبات الموبايل: بوابة، قرص المعدل، سن، تقويم
+const TABS = [
+  { id: 'colleges', label: 'الكليات', icon: <path d="M3 21h18M5 21V11a7 7 0 0 1 14 0v10M9.5 21v-7a2.5 2.5 0 0 1 5 0v7" /> },
+  { id: 'admission', label: 'القبول', icon: <><path d="M3 18a9 9 0 0 1 18 0" /><path d="m12 18 4-5.5" /><path d="M12 4.5V3M4.6 8.6 3.4 7.7M19.4 8.6l1.2-.9" /></> },
+  { id: 'clinics', label: 'العيادات', icon: <path d="M12 5.5C10 3.8 5 3 4.5 8c-.3 3 1.3 4.300 1.700 7.500C6.600 18.700 7 21 8.500 21c2 0 1.500-5.500 3.500-5.500s1.500 5.500 3.500 5.500c1.500 0 1.900-2.300 2.300-5.500.4-3.200 2-4.500 1.700-7.500C19 3 14 3.800 12 5.500Z" /> },
+  { id: 'today', label: 'الطلبة', icon: <><rect x="3.500" y="5" width="17" height="16" rx="3" /><path d="M3.500 10h17M8 3v4M16 3v4M8 15h3" /></> },
+] as const;
 
-  // الشمس تمشي على القوس حسب مكانك الفعلي بالصفحة
+export function Header() {
+  const [at, setAt] = useState(-1), [q, setQ] = useState(''), [sel, setSel] = useState(0);
+  const dlg = useRef<HTMLDialogElement>(null), box = useRef<HTMLDivElement>(null), field = useRef<HTMLInputElement>(null), top = useRef<HTMLElement>(null), low = useRef<HTMLElement>(null);
+
+  // القسم الحالي، وتقدم الخط الذهبي على حافة البار
   useEffect(() => {
-    let raf = 0, late = 0;
+    let raf = 0;
     const run = () => {
       raf = 0;
-      // لون الزجاج يتبع القسم اللي وراه
-      const zones = [...document.querySelectorAll<HTMLElement>('[data-light]')].map((e) => { const r = e.getBoundingClientRect(); return [r.top, r.bottom, e.dataset.light === 'dawn' ? 1 : e.dataset.light === 'top' ? 2 : 0]; });
-      const lit = (v: number) => zones.some(([a, b, k]) => !(k === 2 && v > innerHeight / 2) && (k === 1 ? a <= innerHeight * (v < innerHeight / 2 ? 0.57 : 0.75) : a <= v) && v <= b), t = lit(74), d = lit(innerHeight - 44);
-      setTone((o) => (o[0] === t && o[1] === d ? o : [t, d]));
+      const d = document.documentElement, p = String(Math.min(1, Math.max(0, scrollY / (d.scrollHeight - innerHeight || 1))));
+      top.current?.style.setProperty('--p', p); low.current?.style.setProperty('--p', p);
       const y = innerHeight * 0.45, tops = NAV.map(([id]) => document.getElementById(id)?.getBoundingClientRect().top ?? NaN);
-      if (tops.some(Number.isNaN)) { setAt(document.querySelector('[data-college]') ? 0 : -1); sun.current?.style.setProperty('opacity', '0'); dock.current?.style.setProperty('--p', '0'); return; }
+      if (tops.some(Number.isNaN)) { setAt(document.querySelector('[data-college]') ? 0 : -1); return; }
       let i = -1; tops.forEach((t, k) => { if (t <= y) i = k; });
-      const n = NAV.length, next = i + 1 < n ? tops[i + 1] : document.documentElement.getBoundingClientRect().bottom, f = i < 0 ? 0 : Math.min(1, Math.max(0, (y - tops[i]) / (next - tops[i] || 1)));
-      const p = i < 0 ? 0 : Math.min(1, (i + f) / (n - 1));
-      setAt(i); dock.current?.style.setProperty('--p', String(p));
-      const ul = list.current, s = sun.current;
-      if (ul && s && ul.offsetWidth) {
-        const c = [...ul.children].map((e) => (e as HTMLElement).offsetLeft + (e as HTMLElement).offsetWidth / 2), j = Math.max(0, i), x = j + 1 < n ? c[j] + (c[j + 1] - c[j]) * Math.max(0, (f - 0.5) * 2) : c[j];
-        const W = ul.offsetWidth, u = x / W; s.style.opacity = i < 0 ? '0' : '1'; s.style.transform = `translate(${x - 6}px,${14 - 4 * 11 * u * (1 - u) - 6}px)`;
-      }
+      setAt(i);
     };
-    const go = () => { raf ||= requestAnimationFrame(run); clearTimeout(late); late = window.setTimeout(run, 180); };
+    const go = () => { raf ||= requestAnimationFrame(run); };
     run(); const t = setTimeout(run, 400);
     addEventListener('scroll', go, { passive: true }); addEventListener('resize', go); addEventListener('hashchange', go);
-    return () => { clearTimeout(t); clearTimeout(late); cancelAnimationFrame(raf); removeEventListener('scroll', go); removeEventListener('resize', go); removeEventListener('hashchange', go); };
+    return () => { clearTimeout(t); cancelAnimationFrame(raf); removeEventListener('scroll', go); removeEventListener('resize', go); removeEventListener('hashchange', go); };
   }, []);
 
-  useEffect(() => { const a = refract(bar.current!), b = refract(low.current!); return () => { a(); b(); }; }, []);
-
-  const open = () => { setQ(''); setSel(0); dlg.current?.showModal(); };
+  // القائمة ما تفتح الكيبورد بالموبايل، والبحث يركز على الحقل
+  const open = (search: boolean) => { setQ(''); setSel(0); box.current?.setAttribute('autofocus', ''); dlg.current?.showModal(); if (search) field.current?.focus(); };
   const close = () => dlg.current?.close();
   useEffect(() => {
-    const k = (e: KeyboardEvent) => { if ((e.ctrlKey || e.metaKey) && e.code === 'KeyK') { e.preventDefault(); if (dlg.current?.open) close(); else open(); } };
+    const k = (e: KeyboardEvent) => { if ((e.ctrlKey || e.metaKey) && e.code === 'KeyK') { e.preventDefault(); if (dlg.current?.open) close(); else open(true); } };
     addEventListener('keydown', k); return () => removeEventListener('keydown', k);
   }, []);
 
@@ -82,41 +82,63 @@ export function Header() {
     <>
       <p className="fixed inset-x-0 top-0 z-50 m-0 h-7 overflow-hidden whitespace-nowrap bg-night px-2 text-center text-[clamp(10px,2.85vw,13px)] leading-7 text-lamp">نموذج مقترح غير رسمي. الموقع الرسمي للجامعة: <a className="underline" href={SITE}>alkafeel.edu.iq</a></p>
 
-      {/* الكمبيوتر: كبسولة عائمة وفوق روابطها قوس الشمس */}
-      <header ref={bar} data-tone={tone[0] ? 'light' : 'dark'} className="glass fixed left-1/2 top-10 z-40 flex h-[68px] -translate-x-1/2 items-center gap-4 rounded-full pe-3 ps-6 max-[1023px]:hidden">
-        <a href={ROUTES.home} aria-label="جامعة الكفيل، الرئيسية" className="shrink-0"><img src={tone[0] ? '/brand/logo.png' : '/brand/logo_un.png'} alt="جامعة الكفيل" width={140} height={42} className="h-[42px] w-[122px] max-w-none object-contain" /></a>
-        <nav aria-label="القائمة الرئيسية" className="relative">
-          <svg ref={arc} viewBox="0 0 100 14" preserveAspectRatio="none" className="pointer-events-none absolute inset-x-0 top-0 h-[14px] w-full" aria-hidden="true"><path d="M0 14Q50 -8 100 14" fill="none" stroke="currentColor" strokeOpacity=".28" strokeWidth="1" vectorEffect="non-scaling-stroke" /></svg>
-          <span ref={sun} className="nav-sun" aria-hidden="true" />
-          <ul ref={list} className="relative flex">{NAV.map(([id, l], i) => <li key={id}><a href={ROUTES.at(id)} aria-current={at === i ? 'location' : undefined} className={`flex h-[66px] items-center whitespace-nowrap px-3 pt-3 font-medium transition-colors duration-300 min-[1180px]:px-[18px] ${at === i ? (tone[0] ? 'text-deep' : 'text-lamp') : 'opacity-90 hover:opacity-100'}`}>{l}</a></li>)}</ul>
+      {/* الكمبيوتر: بار بعرض الشاشة، والشعار داخل قوس البوابة */}
+      <header ref={top} className="gatebar gatebar-top max-[1023px]:hidden">
+        <Edge d="M0 1C58 1 82 5 106 15C130 25 156 27 170 37C184 27 210 25 234 15C258 5 282 1 340 1" w={340} h={38} />
+        <nav aria-label="القائمة الرئيسية" className="relative mx-auto grid h-full max-w-[1400px] grid-cols-[1fr_auto_1fr] items-center px-6">
+          <div className="flex items-center justify-between">
+            <button type="button" onClick={() => open(true)} aria-label="ابحث في الموقع" title="Ctrl K" className="-ms-2 grid h-11 w-11 place-items-center rounded-full transition-colors duration-200 hover:text-lamp"><Lens /></button>
+            <Links items={RIGHT} from={0} at={at} />
+          </div>
+          <a href={ROUTES.home} aria-label="جامعة الكفيل، الرئيسية" className="mx-5 translate-y-[9px] min-[1200px]:mx-10"><img src="/brand/logo_un.png" alt="جامعة الكفيل" width={187} height={56} className="h-14 w-auto max-w-none" /></a>
+          <div className="flex items-center justify-between">
+            <Links items={LEFT} from={4} at={at} />
+            <a href={`${SITE}/ar/admission_un`} className="flex h-11 items-center rounded-full bg-leaf px-6 font-semibold transition-colors duration-200 hover:bg-[#2B6B32]">التقديم</a>
+          </div>
         </nav>
-        <button type="button" onClick={open} aria-label="ابحث في الموقع" title="Ctrl K" className="grid h-11 w-11 shrink-0 place-items-center chip rounded-full transition-colors duration-200"><Lens /></button>
-        <a href={`${SITE}/ar/admission_un`} className="flex h-11 shrink-0 items-center rounded-full bg-leaf px-6 font-semibold text-white transition-colors duration-200 hover:bg-[#2B6B32]">التقديم</a>
       </header>
 
-      {/* الموبايل: الشعار فوق، والبار بمتناول الإبهام */}
+      {/* الموبايل: أربع تبويبات، والقائمة داخل القوس */}
       <a href={ROUTES.home} aria-label="جامعة الكفيل، الرئيسية" className="absolute start-5 top-10 z-30 min-[1024px]:hidden"><img src="/brand/logo_un.png" alt="جامعة الكفيل" className="h-[44px] w-auto" /></a>
-      <div ref={low} data-tone={tone[1] ? 'light' : 'dark'} className="glass fixed inset-x-3 bottom-[max(12px,env(safe-area-inset-bottom))] z-40 mx-auto flex h-16 max-w-[460px] items-center justify-between gap-2 rounded-full p-2 min-[1024px]:hidden">
-        <button type="button" onClick={open} className="flex h-12 items-center gap-2.5 chip rounded-full px-5 font-semibold"><Lens />القائمة</button>
-        <span ref={dock} className="flex min-w-0 flex-1 flex-col items-center gap-1.5 px-1 text-[13px] leading-5"><span className="truncate">{at < 0 ? 'جامعة الكفيل' : NAV[at][1]}</span><span className="relative h-[3px] w-full max-w-[84px] rounded-full bg-current/25" aria-hidden="true"><i className="dock-sun" /></span></span>
-        <a href={`${SITE}/ar/admission_un`} className="flex h-12 items-center rounded-full bg-leaf px-6 font-semibold text-white">التقديم</a>
-      </div>
+      <nav ref={low} aria-label="التنقل السريع" className="gatebar gatebar-low min-[1024px]:hidden">
+        <Edge d="M0 29C22 29 32 26 42 19C52 11 66 11 75 1C84 11 98 11 108 19C118 26 128 29 150 29" w={150} h={30} />
+        <ul className="relative mx-auto grid h-[62px] max-w-[560px] grid-cols-[1fr_1fr_88px_1fr_1fr]">
+          {TABS.map((t, i) => { const on = at >= 0 && NAV[at][0] === t.id; return (
+            <li key={t.id} style={{ gridColumn: i < 2 ? i + 1 : i + 2, gridRow: 1 }}><a href={ROUTES.at(t.id)} aria-current={on ? 'location' : undefined} className={`flex h-full flex-col items-center justify-center gap-0.5 text-[12.5px] font-semibold leading-5 transition-colors duration-300 ${on ? 'text-lamp' : 'text-[#C9DCEA]'}`}><svg width="24" height="24" viewBox="0 0 24 24" {...line} aria-hidden="true">{t.icon}</svg>{t.label}</a></li>); })}
+          <li style={{ gridColumn: 3, gridRow: 1 }}><button type="button" onClick={() => open(false)} className="relative -mt-[22px] flex h-[84px] w-full flex-col items-center justify-end pb-[9px] text-[12.5px] font-semibold leading-5 text-white"><EmblemSvg className="mb-0.5 h-[48px] w-auto" />القائمة</button></li>
+        </ul>
+      </nav>
 
       <dialog ref={dlg} aria-label="القائمة والبحث" className="palette" onClick={(e) => { if (e.target === e.currentTarget) close(); }}>
-        <div className="flex h-full flex-col p-5 min-[1024px]:p-7">
+        <div ref={box} tabIndex={-1} className="flex h-full max-h-[inherit] flex-col p-5 outline-none min-[1024px]:p-7">
           <div className="flex items-center gap-3 border-b-2 border-white/25 pb-3 focus-within:border-lamp">
             <Lens />
-            <input autoFocus value={q} onChange={(e) => { setQ(e.target.value); setSel(0); }} onKeyDown={key} type="text" enterKeyHint="search" role="combobox" aria-expanded={hits.length > 0} aria-controls="hits" aria-activedescendant={hits.length ? `hit-${sel}` : undefined} aria-label="ابحث عن كلية أو برنامج أو خدمة" placeholder="ابحث عن كلية أو برنامج أو خدمة" className="min-w-0 flex-1 bg-transparent text-[clamp(18px,2.2vw,24px)] outline-none placeholder:text-[#9DB9CF]" />
+            <input ref={field} value={q} onChange={(e) => { setQ(e.target.value); setSel(0); }} onKeyDown={key} type="text" enterKeyHint="search" role="combobox" aria-expanded={hits.length > 0} aria-controls="hits" aria-activedescendant={hits.length ? `hit-${sel}` : undefined} aria-label="ابحث عن كلية أو برنامج أو خدمة" placeholder="ابحث عن كلية أو برنامج أو خدمة" className="min-w-0 flex-1 bg-transparent text-[clamp(18px,2.2vw,24px)] outline-none placeholder:text-[#9DB9CF]" />
             <button type="button" onClick={close} className="min-h-11 px-2 font-semibold">إغلاق</button>
           </div>
           {q.trim() ? (
             hits.length ? <ul id="hits" role="listbox" aria-label="النتائج" className="mt-3 overflow-auto">{hits.map((r, i) => <li key={r.t + r.h} id={`hit-${i}`} role="option" aria-selected={sel === i}><a href={r.h} tabIndex={-1} onClick={close} onMouseMove={() => setSel(i)} className={`block rounded-[16px] px-4 py-3 ${sel === i ? 'bg-white/12' : ''}`}><span className="block font-semibold">{r.t}</span><span className="block text-[14px] leading-6 text-[#B9D2E6]">{r.n}</span></a></li>)}</ul>
               : <p id="hits" className="mt-6 text-[#D3E5F3]">لا توجد نتيجة لـ "{q.trim()}". جرّب اسم الكلية أو القسم، أو اتصل على <a dir="ltr" className="underline" href="tel:+9647803880900">0780 388 0900</a>.</p>
           ) : (
-            <nav aria-label="أقسام الموقع" className="mt-4 overflow-auto"><ul className="grid min-[1024px]:grid-cols-2">{NAV.map(([id, l], i) => <li key={id}><a href={ROUTES.at(id)} onClick={close} className={`flex min-h-[58px] items-center text-[clamp(26px,3vw,36px)] font-bold transition-colors duration-200 hover:text-lamp ${at === i ? 'text-lamp' : ''}`}>{l}</a></li>)}</ul><a lang="en" href={`${SITE}/en`} className="mt-3 inline-flex min-h-11 items-center font-semibold text-[#B9D2E6]">English</a></nav>
+            <nav aria-label="أقسام الموقع" className="mt-4 overflow-auto"><ul className="grid grid-cols-2">{NAV.map(([id, l], i) => <li key={id}><a href={ROUTES.at(id)} onClick={close} className={`flex min-h-[58px] items-center text-[clamp(26px,3vw,36px)] font-bold transition-colors duration-200 hover:text-lamp ${at === i ? 'text-lamp' : ''}`}>{l}</a></li>)}</ul><div className="mt-5 flex items-center justify-between gap-4"><a href={`${SITE}/ar/admission_un`} className="btn flex-1 bg-leaf text-white hover:bg-[#2B6B32] min-[1024px]:flex-none">التقديم</a><a lang="en" href={`${SITE}/en`} className="inline-flex min-h-11 items-center px-4 font-semibold text-[#B9D2E6]">English</a></div></nav>
           )}
         </div>
       </dialog>
     </>
   );
+}
+
+// حافة البار: خط مستقيم، قوس البوابة، خط مستقيم. الذهبي يمشي عليها حسب --p
+function Edge({ d, w, h }: { d: string; w: number; h: number }) {
+  return (
+    <div className="edge" aria-hidden="true">
+      <i style={{ '--k': 0 } as React.CSSProperties} />
+      <svg width={w} height={h} viewBox={`0 0 ${w} ${h}`}><path className="fill" d={`${d}Z`} /><path className="rim" d={d} /><path className="gold" d={d} pathLength={1} /></svg>
+      <i style={{ '--k': 2 } as React.CSSProperties} />
+    </div>
+  );
+}
+
+function Links({ items, from, at }: { items: readonly (readonly [string, string])[]; from: number; at: number }) {
+  return <ul className="flex">{items.map(([id, l], i) => <li key={id}><a href={ROUTES.at(id)} aria-current={at === from + i ? 'location' : undefined} className={`flex h-[62px] items-center whitespace-nowrap px-2.5 font-medium transition-colors duration-300 min-[1200px]:px-4 ${at === from + i ? 'text-lamp' : 'text-[#DCEBF7] hover:text-white'}`}>{l}</a></li>)}</ul>;
 }

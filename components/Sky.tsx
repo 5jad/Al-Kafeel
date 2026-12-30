@@ -62,7 +62,7 @@ export default function Sky() {
                     <a href={ROUTES.at('admission')} className="btn btn-lamp mt-5 max-[899px]:hidden">اعرف برامجك من معدلك</a>
                   </div>
                 </div>
-                <nav aria-label="اختر طريقك" className="absolute inset-x-0 bottom-6 max-[1023px]:bottom-[88px]">
+                <nav aria-label="اختر طريقك" className="absolute inset-x-0 bottom-6 max-[1023px]:bottom-[102px]">
                   <ul className="doors grid grid-cols-4 overflow-hidden rounded-[20px] border border-white/20 bg-[#061528]/65 backdrop-blur-md max-[899px]:grid-cols-2">
                     {DOORS.map((d) => <li key={d.title} className="border-s border-white/15 first:border-s-0"><a href={d.href} className="block h-full px-6 py-4 transition-colors duration-200 hover:bg-white/10 max-[899px]:px-3 max-[899px]:py-2.5"><span className="block font-semibold leading-6 max-[899px]:text-[14px]">{d.title}</span><span className="block text-[14px] leading-6 text-[#B9D2E6] max-[899px]:hidden">{d.note}</span></a></li>)}
                   </ul>
@@ -85,7 +85,7 @@ export default function Sky() {
                 </article>
               ))}
             </div>
-            <div className="rail absolute inset-x-0 bottom-6 transition-opacity duration-300 max-[1023px]:bottom-[78px] [@media(max-height:719px)]:max-[1023px]:hidden" style={{ opacity: on >= 0 && on < N ? 1 : 0 }}>
+            <div className="rail absolute inset-x-0 bottom-6 transition-opacity duration-300 max-[1023px]:bottom-[94px] [@media(max-height:719px)]:max-[1023px]:hidden" style={{ opacity: on >= 0 && on < N ? 1 : 0 }}>
               <div className="wrap flex">
                 {COLLEGES.map((c, i) => (
                   <button key={c.id} type="button" onClick={() => jump(i)} tabIndex={on >= 0 && on < N ? 0 : -1} aria-label={c.name} aria-current={on === i ? 'step' : undefined} className={`flex min-h-12 flex-1 flex-col gap-2 pe-2 text-start ${on >= 0 && on < N ? 'pointer-events-auto' : ''}`}>

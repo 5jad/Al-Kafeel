@@ -14,7 +14,7 @@ export default function Apply() {
   }, []);
   const left = DOCS.length - have.length;
   return (
-    <section id="apply" data-light className="bg-white py-20 min-[900px]:py-28">
+    <section id="apply" className="bg-white py-20 min-[900px]:py-28">
       <div className="wrap grid items-start gap-x-24 gap-y-14 min-[900px]:grid-cols-[1.25fr_1fr]">
         <div>
           <h2 className="h2">من النتيجة إلى المقعد</h2>

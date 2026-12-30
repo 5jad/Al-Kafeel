@@ -30,7 +30,7 @@ export default function Admission() {
   const [sx, sy] = at(avg, RR);
 
   return (
-    <section id="admission" data-light="dawn" className="relative z-10 overflow-clip pt-24 pb-20 max-[899px]:pt-16 min-[900px]:pb-28">
+    <section id="admission" className="relative z-10 overflow-clip pt-24 pb-20 max-[899px]:pt-16 min-[900px]:pb-28">
       <div className="wrap">
         <h2 className="h2 text-center">معدلك يفتح أي باب؟</h2>
         <div className="relative mx-auto mt-4 max-w-[1040px]">

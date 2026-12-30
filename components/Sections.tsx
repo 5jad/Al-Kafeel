@@ -4,7 +4,7 @@ import { CALENDAR, CLINICS, FAQ, NEWS, SITE, STUDENT_LINKS } from '@/data/site';
 
 export function Clinics() {
   return (
-    <section id="clinics" data-light className="bg-white">
+    <section id="clinics" className="bg-white">
       <div className="grid min-[900px]:grid-cols-2">
         <div className="relative min-h-[320px] overflow-hidden min-[900px]:min-h-[820px]"><img src="/photo/clinic.webp" alt="عيادة أسنان تعليمية في الجامعة، يعمل فيها الطلبة على كراسي العلاج" loading="lazy" width={1300} height={900} className="absolute inset-0 h-full w-full object-cover" /></div>
         <div className="flex flex-col justify-center px-5 py-16 min-[900px]:max-w-[660px] min-[900px]:px-16">
@@ -51,7 +51,7 @@ export function Students() {
 
 export function News() {
   return (
-    <section id="news" data-light className="overflow-clip bg-white py-20 min-[900px]:py-28">
+    <section id="news" className="overflow-clip bg-white py-20 min-[900px]:py-28">
       <div className="wrap flex items-end justify-between gap-4"><h2 className="h2">آخر الأخبار</h2><a href={`${SITE}/news`} className="lnk shrink-0">كل الأخبار</a></div>
       <ul className="rail-x mt-8 flex snap-x snap-proximity gap-5 overflow-x-auto pb-4 ps-[max(20px,calc((100vw-1280px)/2))] pe-5 scroll-ps-[max(20px,calc((100vw-1280px)/2))]" tabIndex={0} aria-label="آخر الأخبار، مرر أفقياً">
         {NEWS.map((n, i) => (

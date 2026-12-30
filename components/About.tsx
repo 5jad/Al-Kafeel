@@ -9,7 +9,7 @@ export function About() {
     [...list.current!.children].forEach((e) => io.observe(e)); return () => io.disconnect();
   }, []);
   return (
-    <section id="about" data-light className="overflow-clip bg-sky py-20 min-[900px]:py-28">
+    <section id="about" className="overflow-clip bg-sky py-20 min-[900px]:py-28">
       <div className="wrap">
         <h2 className="text-[clamp(20px,1.8vw,26px)] font-semibold text-slate">ثلاثة أسماء لجامعة واحدة</h2>
         <ol ref={list} className="names mt-8">
